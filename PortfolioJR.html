@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jonathan Rodriguez — Multidisciplinary Designer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Syne:wght@400;700;800&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:      #f8f7f5;
+      --bg2:     #f0eeeb;
+      --surface: #ffffff;
+      --border:  rgba(0,0,0,0.09);
+      --border2: rgba(0,0,0,0.16);
+      --text:    #1a1917;
+      --muted:   #9a958e;
+      --muted2:  #6b6560;
+      --pink:    #ff2d78;
+      --pan-red:   #ff2d78;
+      --pan-black: #0d9488;
+      --pan-green: #c2511f;
+      --mono:    'DM Mono', monospace;
+    }
+
+    /* ── PAN-AFRICAN FLAG STRIPE — top of every page ── */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(to right,
+        var(--pan-red)   0%,   var(--pan-red)   33.3%,
+        var(--pan-black) 33.3%, var(--pan-black) 66.6%,
+        var(--pan-green) 66.6%, var(--pan-green) 100%
+      );
+      z-index: 9000;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+      cursor: none;
+      overflow-x: hidden;
+    }
+
+    /* ── CURSOR ── */
+    .cursor {
+      position: fixed; width: 7px; height: 7px;
+      background: var(--text); border-radius: 50%;
+      pointer-events: none; z-index: 9999;
+      transform: translate(-50%,-50%);
+    }
+    .cursor-ring {
+      position: fixed; width: 32px; height: 32px;
+      border: 1px solid rgba(0,0,0,0.22); border-radius: 50%;
+      pointer-events: none; z-index: 9998;
+      transform: translate(-50%,-50%);
+      transition: width .3s, height .3s, border-color .25s;
+    }
+    body:has(.project-card:hover) .cursor-ring,
+    body:has(button:hover) .cursor-ring,
+    body:has(.next-proj:hover) .cursor-ring { width:54px; height:54px; border-color:rgba(0,0,0,0.45); }
+
+    /* ── PAGES ── */
+    .page { display:none; min-height:100vh; }
+    .page.active { display:block; animation: pg-in .4s ease both; }
+    @keyframes pg-in { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top:3px; left:0; right:0; z-index:500;
+      display: flex; justify-content:space-between; align-items:center;
+      padding: 1.2rem 2.5rem;
+      background: rgba(248,247,245,0.9);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-family: var(--mono); font-size:11px; letter-spacing:.1em;
+      color: var(--muted2); cursor:pointer; transition:color .2s;
+    }
+    .nav-logo:hover { color:var(--text); }
+    .nav-logo span { color:var(--pan-red); }
+    .nav-right { display:flex; gap:2rem; align-items:center; }
+    .nav-link {
+      font-family: var(--mono); font-size:10px; letter-spacing:.14em;
+      text-transform:uppercase; color:var(--muted); cursor:pointer;
+      background:none; border:none; transition:color .2s; padding:0;
+    }
+    .nav-link:hover { color:var(--text); }
+
+    /* ══════════════════════════════════
+       GIF BACKGROUND SYSTEM
+       ══════════════════════════════════
+       Every hero section has two layers:
+         1. .gif-bg   — your actual GIF (set via inline style)
+         2. .gif-overlay — white wash so text stays readable
+
+       TO ADD A GIF:
+       Find the correct .gif-bg div and add:
+         style="background-image: url('your-file.gif');"
+
+       TO SHOW MORE GIF:
+       Lower the rgba alpha on .gif-overlay, e.g. 0.65 instead of 0.82
+       ══════════════════════════════════ */
+    .gif-bg {
+      position:absolute; inset:0;
+      background-size:cover; background-position:center; background-repeat:no-repeat;
+      background-color: var(--bg2);         /* fallback until GIF loads */
+    }
+    .gif-overlay {
+      position:absolute; inset:0;
+      background: rgba(248,247,245,0.82);   /* ← lower = more GIF visible */
+    }
+
+    /* ── HERO ── */
+    .hero-wrap {
+      min-height:100vh; display:flex; flex-direction:column;
+      justify-content:flex-end; padding:0 2.5rem 3.5rem;
+      position:relative; overflow:hidden; border-bottom:1px solid var(--border2);
+    }
+
+    .hero-side {
+      position:absolute; right:2.5rem; top:50%; transform:translateY(-50%);
+      display:flex; flex-direction:column; gap:.9rem; align-items:flex-end;
+    }
+    .side-link {
+      font-family:var(--mono); font-size:9px; letter-spacing:.18em;
+      text-transform:uppercase; color:var(--muted); cursor:pointer;
+      display:flex; align-items:center; gap:.65rem; transition:color .2s;
+    }
+    .side-link::after { content:''; width:16px; height:1px; background:var(--muted); transition:width .3s,background .2s; }
+    .side-link:hover { color:var(--text); }
+    .side-link:hover::after { width:34px; background:var(--text); }
+
+    .hero-eyebrow {
+      font-family:var(--mono); font-size:9px; letter-spacing:.28em;
+      text-transform:uppercase; color:var(--muted); margin-bottom:1.2rem;
+      position:relative; display:flex; align-items:center; gap:1rem;
+    }
+    .hero-eyebrow::before { content:''; width:26px; height:1px; background:var(--pan-red); }
+
+    .hero-name {
+      font-family:'Cormorant Garamond',serif;
+      font-size: clamp(5rem,10.5vw,12rem);
+      font-weight:300; line-height:.87; letter-spacing:-.025em;
+      color:var(--text); position:relative;
+    }
+    .hero-name em { font-style:italic; color:var(--pan-red); }        /* hot pink */
+
+    .hero-discipline {
+      font-family:var(--mono); font-size:10px; letter-spacing:.22em;
+      text-transform:uppercase; color:var(--muted);
+      margin-top:1rem; margin-bottom:3rem; position:relative;
+    }
+
+    .hero-bottom { display:flex; justify-content:space-between; align-items:flex-end; position:relative; }
+    .hero-bio {
+      font-family:'Cormorant Garamond',serif; font-style:italic;
+      font-size:1.1rem; color:var(--muted2); max-width:320px; line-height:1.8;
+    }
+    .scroll-hint {
+      font-family:var(--mono); font-size:9px; letter-spacing:.2em;
+      text-transform:uppercase; color:var(--muted);
+      display:flex; flex-direction:column; align-items:center; gap:.6rem;
+    }
+    .scroll-hint::after {
+      content:''; width:1px; height:44px;
+      background:linear-gradient(to bottom, var(--pan-green), transparent);
+      animation:lp 2s ease-in-out infinite;
+    }
+    @keyframes lp { 0%,100%{opacity:.3} 50%{opacity:1} }
+
+    /* ── MARQUEE ── */
+    .marquee-row { overflow:hidden; background:var(--pan-black); padding:9px 0; }
+    .marquee-track { display:inline-flex; white-space:nowrap; animation:mq 22s linear infinite; }
+    .marquee-track span {
+      font-family:'Cormorant Garamond',serif; font-style:italic; font-size:1rem;
+      color:rgba(255,255,255,.5); padding:0 2rem; border-right:1px solid rgba(255,255,255,.08);
+    }
+    .marquee-track span.dot {
+      font-style:normal; font-family:var(--mono); font-size:.6rem;
+      letter-spacing:.18em; border-right:none; padding:0 1rem;
+    }
+    /* Alternate red / green on the dots — Pan-African flag rhythm */
+    .marquee-track span.dot:nth-child(4n+2)  { color: rgba(255,45,120,0.7); }
+    .marquee-track span.dot:nth-child(4n+4)  { color: rgba(13,148,136,0.7); }
+    .marquee-track span.dot:nth-child(4n+6)  { color: rgba(194,81,31,0.7); }
+    .marquee-track span.dot:nth-child(4n+8)  { color: rgba(255,45,120,0.7); }
+    @keyframes mq { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+    /* ── PROJECT GRID ── */
+    .projects-section { padding:5rem 2.5rem; }
+    .section-label {
+      font-family:var(--mono); font-size:9px; letter-spacing:.3em;
+      text-transform:uppercase; color:var(--muted); margin-bottom:3.5rem;
+      display:flex; align-items:center; gap:1rem;
+    }
+    .section-label::after { content:''; flex:1; height:1px; background: var(--pan-green); opacity: 0.35; }
+
+    .project-grid {
+      display:grid; grid-template-columns:1fr 1fr;
+      gap:1px; background:var(--border2); border:1px solid var(--border2);
+    }
+    .project-card { background:var(--surface); cursor:pointer; overflow:hidden; transition:background .3s; }
+    .project-card:hover { background:var(--bg2); }
+
+    .project-thumb {
+      position:relative; overflow:hidden; aspect-ratio:16/10;
+      background:var(--bg2); display:flex; align-items:center; justify-content:center;
+      /* ── GIF THUMBNAIL ──────────────────────────────────────────────────
+         To use a GIF as the card thumbnail, add to .project-thumb inline:
+           style="background-image:url('your.gif'); background-size:cover;"
+         The ghost number + label will overlay on top.
+         Remove .thumb-ghost and .thumb-add-label once image is in place.
+         ────────────────────────────────────────────────────────────────── */
+    }
+    .project-card[data-p="5centsla"]  .project-thumb { background:#eeecea; border-left: 3px solid var(--pan-red); }
+    .project-card[data-p="maxallure"] .project-thumb { background:#eaecee; border-left: 3px solid var(--pan-black); }
+    .project-card[data-p="needles"]   .project-thumb { background:#ede9ec; border-left: 3px solid var(--pan-green); }
+    .project-card[data-p="devilla"]   .project-thumb { background:#edecea; border-left: 3px solid var(--pan-red); }
+
+    .thumb-ghost {
+      font-family:'Cormorant Garamond',serif; font-size:7rem; font-weight:300;
+      color:rgba(0,0,0,.07); line-height:1; user-select:none; letter-spacing:-.04em;
+      transition:font-size .5s,color .4s; pointer-events:none;
+    }
+    .project-card:hover .thumb-ghost { font-size:8rem; color:rgba(0,0,0,.12); }
+    .thumb-add {
+      position:absolute; bottom:.85rem; left:1rem;
+      font-family:var(--mono); font-size:9px; letter-spacing:.12em;
+      text-transform:uppercase; color:var(--muted); pointer-events:none;
+    }
+
+    .project-info {
+      padding:1.4rem 1.5rem 1.65rem; border-top:1px solid var(--border);
+      display:flex; justify-content:space-between; align-items:flex-end;
+    }
+    .project-meta { display:flex; flex-direction:column; gap:.3rem; }
+    .project-num { font-family:var(--mono); font-size:9px; letter-spacing:.12em; color:var(--muted); }
+    .project-title {
+      font-family:'Cormorant Garamond',serif; font-size:1.85rem; font-weight:300;
+      line-height:1.05; color:var(--text); transition:color .25s;
+    }
+    .project-card:hover .project-title { color:var(--muted2); }
+    .project-type { font-family:var(--mono); font-size:9px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+    .project-arrow { font-size:1.2rem; color:var(--muted); transition:transform .3s,color .25s; }
+    .project-card:hover .project-arrow { transform:translate(4px,-4px); color:var(--text); }
+
+    /* ── ABOUT ── */
+    .about-strip { border-top:1px solid var(--border2); display:grid; grid-template-columns:1fr 1fr; }
+    .about-left { padding:4.5rem 2.5rem; border-right:1px solid var(--border2); }
+    .about-heading {
+      font-family:'Cormorant Garamond',serif; font-size:clamp(2.5rem,4.5vw,5rem);
+      font-weight:300; line-height:1.0; color:var(--text); margin-bottom:2rem;
+    }
+    .about-heading em { font-style:italic; color:var(--pan-black); }  /* teal */
+    .about-body {
+      font-family:'Cormorant Garamond',serif; font-style:italic;
+      font-size:1.1rem; color:var(--muted2); line-height:1.85; max-width:380px;
+    }
+    .about-right { padding:4.5rem 2.5rem; display:flex; flex-direction:column; justify-content:space-between; }
+    .skills-grid {
+      display:grid; grid-template-columns:1fr 1fr;
+      gap:1px; background:var(--border2); border:1px solid var(--border2); margin-top:2rem;
+    }
+    .skill-cell {
+      background:var(--surface); padding:.85rem 1rem;
+      font-family:var(--mono); font-size:10px; letter-spacing:.1em;
+      text-transform:uppercase; color:var(--muted2); transition:background .2s,color .2s;
+    }
+    .skill-cell:hover { background:var(--bg2); color:var(--pan-black); }
+    .contact-block { margin-top:3rem; padding-top:2rem; border-top:1px solid var(--border2); }
+    .contact-label { font-family:var(--mono); font-size:9px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); margin-bottom:.5rem; }
+    .contact-email {
+      font-family:'Cormorant Garamond',serif; font-size:1.45rem; font-style:italic;
+      color:var(--pan-green); border-bottom:1px solid rgba(194,81,31,0.35); padding-bottom:2px;
+      cursor:pointer; display:inline-block; transition:opacity .2s; text-decoration:none;
+    }
+    .contact-email:hover { opacity:.45; }
+    .social-links { margin-top:1.5rem; display:flex; flex-direction:column; gap:.75rem; }
+    .social-link {
+      display:flex; align-items:baseline; gap:.75rem;
+      text-decoration:none; transition:opacity .2s;
+    }
+    .social-link:hover { opacity:.5; }
+    .social-platform {
+      font-family:var(--mono); font-size:9px; letter-spacing:.18em;
+      text-transform:uppercase; color:var(--muted); min-width:72px;
+    }
+    .social-handle {
+      font-family:'Cormorant Garamond',serif; font-size:1.1rem;
+      font-style:italic; padding-bottom:1px;
+    }
+    /* Cycle the three colors across the three social links */
+    .social-link:nth-child(1) .social-handle { color:var(--pan-red);   border-bottom:1px solid rgba(255,45,120,0.3); }   /* hot pink */
+    .social-link:nth-child(2) .social-handle { color:var(--pan-black); border-bottom:1px solid rgba(13,148,136,0.3); }   /* teal */
+    .social-link:nth-child(3) .social-handle { color:var(--pan-green); border-bottom:1px solid rgba(194,81,31,0.3); }    /* burnt orange */
+
+    /* ── FOOTER ── */
+    .site-footer {
+      border-top: 3px solid transparent;
+      border-image: linear-gradient(to right,
+        var(--pan-red)   0%,   var(--pan-red)   33.3%,
+        var(--pan-black) 33.3%, var(--pan-black) 66.6%,
+        var(--pan-green) 66.6%, var(--pan-green) 100%
+      ) 1;
+      padding:1.5rem 2.5rem;
+      display:flex; justify-content:space-between; align-items:center; background:var(--bg2);
+    }
+    .site-footer span { font-family:var(--mono); font-size:9px; letter-spacing:.12em; color:var(--muted); }
+    .back-link { cursor:pointer; transition:color .2s; }
+    .back-link:hover { color:var(--text); }
+
+    /* ══════════════════════
+       PROJECT PAGES
+       ══════════════════════ */
+    .project-page { background:var(--bg); }
+
+    .proj-hero {
+      min-height:75vh; display:flex; flex-direction:column;
+      justify-content:flex-end; padding:0 2.5rem 3.5rem;
+      position:relative; overflow:hidden; border-bottom:1px solid var(--border2);
+    }
+    .proj-ghost {
+      position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+      font-family:'Cormorant Garamond',serif;
+      font-size:clamp(10rem,24vw,23rem); font-weight:300;
+      color:rgba(0,0,0,.04); line-height:1; user-select:none;
+      letter-spacing:-.05em; pointer-events:none;
+    }
+    .proj-back {
+      font-family:var(--mono); font-size:9px; letter-spacing:.2em;
+      text-transform:uppercase; color:var(--muted); cursor:pointer;
+      display:inline-flex; align-items:center; gap:.5rem;
+      margin-bottom:3rem; position:relative; transition:color .2s;
+    }
+    .proj-back:hover { color:var(--pan-green); }
+    .proj-eyebrow { font-family:var(--mono); font-size:9px; letter-spacing:.25em; text-transform:uppercase; color:var(--muted); margin-bottom:.85rem; position:relative; padding-left:.85rem; border-left: 2px solid var(--pan-red); }
+    .proj-title {
+      font-family:'Cormorant Garamond',serif; font-size:clamp(3.5rem,8.5vw,9rem);
+      font-weight:300; line-height:.9; color:var(--text); position:relative;
+    }
+    .proj-title em { font-style:italic; color:var(--pan-green); }      /* burnt orange (default) */
+    /* Per-project accent color rotation */
+    #page-5centsla  .proj-title em { color: var(--pan-red); }          /* hot pink */
+    #page-maxallure .proj-title em { color: var(--pan-black); }        /* teal */
+    #page-needles   .proj-title em { color: var(--pan-green); }        /* burnt orange */
+    #page-devilla   .proj-title em { color: var(--pan-red); }          /* hot pink */
+    .proj-tags { display:flex; gap:.6rem; flex-wrap:wrap; margin-top:1.75rem; position:relative; }
+    .proj-tag {
+      font-family:var(--mono); font-size:9px; letter-spacing:.1em;
+      text-transform:uppercase; color:var(--muted2);
+      border:1px solid var(--border2); padding:4px 10px;
+      background:rgba(255,255,255,0.65);
+    }
+
+    /* IMAGE GRIDS */
+    .proj-images { display:grid; gap:1px; background:var(--border2); }
+    .layout-a { grid-template-columns:2fr 1fr; }
+    .layout-b { grid-template-columns:1fr 1fr 1fr; }
+    .layout-c { grid-template-columns:1fr 2fr; }
+    .layout-d { grid-template-columns:1fr 1fr; }
+
+    .proj-img-slot {
+      background:var(--bg2); display:flex; align-items:center;
+      justify-content:center; position:relative; overflow:hidden;
+      /* GIF slot: add style="background-image:url('your.gif'); background-size:cover; background-position:center;" */
+    }
+    .slot-wide { aspect-ratio:16/9; }
+    .slot-tall { aspect-ratio:3/4; }
+    .slot-sq   { aspect-ratio:1; }
+    .slot-port { aspect-ratio:2/3; }
+
+    .img-ph { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.65rem; color:var(--muted); width:100%; height:100%; padding:2rem; }
+    .img-ph span { font-family:var(--mono); font-size:9px; letter-spacing:.14em; text-transform:uppercase; }
+    .img-ph-icon { width:38px; height:38px; border:1px solid var(--border2); display:flex; align-items:center; justify-content:center; font-size:1rem; color:var(--muted); }
+
+    /* DETAIL ROW */
+    .proj-detail { display:grid; grid-template-columns:1fr 1fr; border-top:1px solid var(--border2); }
+    .proj-desc { padding:3.5rem 2.5rem; border-right:1px solid var(--border2); }
+    .proj-desc-label { font-family:var(--mono); font-size:9px; letter-spacing:.25em; text-transform:uppercase; color:var(--muted); margin-bottom:1.2rem; }
+    .proj-desc-text { font-family:'Cormorant Garamond',serif; font-style:italic; font-size:1.15rem; color:var(--muted2); line-height:1.9; max-width:460px; }
+    .proj-specs { padding:3.5rem 2.5rem; }
+    .spec-row { display:flex; justify-content:space-between; align-items:baseline; padding:.8rem 0; border-bottom:1px solid var(--border); }
+    .spec-row:first-of-type { border-top:1px solid var(--border); }
+    .spec-key { font-family:var(--mono); font-size:9px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
+    .spec-val { font-family:'Cormorant Garamond',serif; font-size:1rem; color:var(--text); }
+
+    /* EXTRA IMAGES */
+    .proj-extra { display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--border2); border-top:1px solid var(--border2); }
+    .proj-extra .proj-img-slot { aspect-ratio:4/5; }
+
+    /* NEXT */
+    .next-proj { border-top:1px solid var(--border2); padding:2.75rem 2.5rem; display:flex; justify-content:space-between; align-items:center; cursor:pointer; transition:background .3s; background:var(--surface); }
+    .next-proj:hover { background:var(--bg2); }
+    .next-label { font-family:var(--mono); font-size:9px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); margin-bottom:.4rem; }
+    .next-title { font-family:'Cormorant Garamond',serif; font-size:2.5rem; font-weight:300; color:var(--text); transition:color .2s; }
+    .next-proj:hover .next-title { color:var(--muted2); }
+    .next-arrow { font-size:2rem; color:var(--muted); transition:transform .3s; }
+    .next-proj:hover .next-arrow { transform:translateX(7px); }
+
+    /* FADE IN */
+    @keyframes fade-up { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+    .fi   { animation:fade-up .7s ease both; }
+    .fi1  { animation-delay:.08s; }
+    .fi2  { animation-delay:.2s; }
+    .fi3  { animation-delay:.34s; }
+    .fi4  { animation-delay:.48s; }
+    .fi5  { animation-delay:.62s; }
+
+    /* RESPONSIVE */
+    @media(max-width:768px){
+      nav { padding:1rem 1.25rem; }
+      .nav-right { gap:1rem; }
+      .hero-side { display:none; }
+      .hero-name { font-size:3.8rem; }
+      .project-grid { grid-template-columns:1fr; }
+      .about-strip { grid-template-columns:1fr; }
+      .about-left { border-right:none; border-bottom:1px solid var(--border2); }
+      .layout-a,.layout-b,.layout-c,.layout-d { grid-template-columns:1fr; }
+      .proj-detail { grid-template-columns:1fr; }
+      .proj-desc { border-right:none; border-bottom:1px solid var(--border2); }
+      .proj-extra { grid-template-columns:1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo" onclick="show('home')">JR <span>✦</span></div>
+  <div class="nav-right">
+    <button class="nav-link" onclick="show('home')">Work</button>
+    <button class="nav-link" onclick="go('5centsla')">5centsla</button>
+    <button class="nav-link" onclick="go('maxallure')">Maxallure</button>
+    <button class="nav-link" onclick="go('needles')">Needles&amp;Pins</button>
+    <button class="nav-link" onclick="go('devilla')">Devilla Diaries</button>
+  </div>
+</nav>
+
+
+<!-- ═══════════════════════ HOME ═══════════════════════ -->
+<div id="page-home" class="page active">
+
+  <div class="hero-wrap">
+
+    <!-- ┌─────────────────────────────────────────────────┐
+         │  HERO GIF — add your GIF below:                │
+         │  style="background-image: url('your.gif');"   │
+         └─────────────────────────────────────────────────┘ -->
+    <div class="gif-bg"
+      style=""
+      id="hero-gif"></div>
+    <div class="gif-overlay"></div>
+
+    <div class="hero-side">
+      <div class="side-link" onclick="go('5centsla')">5centsla</div>
+      <div class="side-link" onclick="go('maxallure')">Maxallure</div>
+      <div class="side-link" onclick="go('needles')">Needles &amp; Pins</div>
+      <div class="side-link" onclick="go('devilla')">Devilla Diaries</div>
+    </div>
+
+    <div class="hero-eyebrow fi fi1">Multidisciplinary Designer — Los Angeles</div>
+    <h1 class="hero-name fi fi2">Jonathan<br><em>Rodriguez</em></h1>
+    <div class="hero-discipline fi fi3">Portfolio 2025 &nbsp;·&nbsp; Selected Works</div>
+
+    <div class="hero-bottom fi fi4">
+      <p class="hero-bio">Crafting visual identities, editorial systems, and brand worlds across culture, skate, fashion, and street.</p>
+      <div class="scroll-hint">Scroll</div>
+    </div>
+  </div>
+
+  <!-- MARQUEE -->
+  <div class="marquee-row">
+    <div class="marquee-track">
+      <span>Brand Identity</span><span class="dot">✦</span>
+      <span>Editorial Design</span><span class="dot">✦</span>
+      <span>Art Direction</span><span class="dot">✦</span>
+      <span>Print &amp; Publication</span><span class="dot">✦</span>
+      <span>Skateboarding Culture</span><span class="dot">✦</span>
+      <span>Los Angeles</span><span class="dot">✦</span>
+      <span>Brand Identity</span><span class="dot">✦</span>
+      <span>Editorial Design</span><span class="dot">✦</span>
+      <span>Art Direction</span><span class="dot">✦</span>
+      <span>Print &amp; Publication</span><span class="dot">✦</span>
+      <span>Skateboarding Culture</span><span class="dot">✦</span>
+      <span>Los Angeles</span><span class="dot">✦</span>
+    </div>
+  </div>
+
+  <!-- PROJECT GRID -->
+  <section class="projects-section">
+    <div class="section-label">Selected Projects — 2023 / 25</div>
+    <div class="project-grid">
+
+      <!-- 01 — 5CENTSLA
+           To add GIF thumbnail, change .project-thumb to:
+           <div class="project-thumb" style="background-image:url('5centsla.gif'); background-size:cover;"> -->
+      <div class="project-card" data-p="5centsla" onclick="go('5centsla')">
+        <div class="project-thumb">
+          <div class="thumb-ghost">01</div>
+          <div class="thumb-add">Add image / GIF</div>
+        </div>
+        <div class="project-info">
+          <div class="project-meta">
+            <span class="project-num">01 / 04</span>
+            <div class="project-title">5centsla</div>
+            <div class="project-type">Brand Identity · Community</div>
+          </div>
+          <span class="project-arrow">↗</span>
+        </div>
+      </div>
+
+      <!-- 02 — MAXALLURE -->
+      <div class="project-card" data-p="maxallure" onclick="go('maxallure')">
+        <div class="project-thumb">
+          <div class="thumb-ghost">02</div>
+          <div class="thumb-add">Add image / GIF</div>
+        </div>
+        <div class="project-info">
+          <div class="project-meta">
+            <span class="project-num">02 / 04</span>
+            <div class="project-title">Maxallure<br>Skateboards</div>
+            <div class="project-type">Skate Brand · Apparel Line</div>
+          </div>
+          <span class="project-arrow">↗</span>
+        </div>
+      </div>
+
+      <!-- 03 — NEEDLES & PINS -->
+      <div class="project-card" data-p="needles" onclick="go('needles')">
+        <div class="project-thumb">
+          <div class="thumb-ghost">03</div>
+          <div class="thumb-add">Add image / GIF</div>
+        </div>
+        <div class="project-info">
+          <div class="project-meta">
+            <span class="project-num">03 / 04</span>
+            <div class="project-title">Needles<br>&amp; Pins</div>
+            <div class="project-type">Fashion · Print Design</div>
+          </div>
+          <span class="project-arrow">↗</span>
+        </div>
+      </div>
+
+      <!-- 04 — DEVILLA DIARIES -->
+      <div class="project-card" data-p="devilla" onclick="go('devilla')">
+        <div class="project-thumb">
+          <div class="thumb-ghost">04</div>
+          <div class="thumb-add">Add image / GIF</div>
+        </div>
+        <div class="project-info">
+          <div class="project-meta">
+            <span class="project-num">04 / 04</span>
+            <div class="project-title">Devilla Diaries<br><em style="font-size:1.4rem;color:var(--pan-red);">Editorial</em></div>
+            <div class="project-type">Editorial · Art Direction</div>
+          </div>
+          <span class="project-arrow">↗</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <div class="about-strip">
+    <div class="about-left">
+      <h2 class="about-heading">Design<br>as a <em>language.</em></h2>
+      <p class="about-body">Jonathan Rodriguez is a multidisciplinary designer working across brand identity, editorial, and cultural projects rooted in Los Angeles. Every project is a system — built to communicate, endure, and mean something.</p>
+    </div>
+    <div class="about-right">
+      <div>
+        <div class="section-label" style="margin-bottom:1rem;">Disciplines</div>
+        <div class="skills-grid">
+          <div class="skill-cell">Brand Identity</div>
+          <div class="skill-cell">Art Direction</div>
+          <div class="skill-cell">Editorial Design</div>
+          <div class="skill-cell">Print Production</div>
+          <div class="skill-cell">Apparel Design</div>
+          <div class="skill-cell">Motion</div>
+          <div class="skill-cell">Typography</div>
+          <div class="skill-cell">Photography</div>
+        </div>
+      </div>
+      <div class="contact-block">
+        <div class="contact-label">Get in touch</div>
+        <a href="mailto:jarodriguez7210@gmail.com" class="contact-email">jarodriguez7210@gmail.com</a>
+        <div class="social-links">
+          <a href="https://instagram.com/jonathanrodrigvez" target="_blank" class="social-link">
+            <span class="social-platform">Instagram</span>
+            <span class="social-handle">@jonathanrodrigvez</span>
+          </a>
+          <a href="https://instagram.com/5centsla" target="_blank" class="social-link">
+            <span class="social-platform">Instagram</span>
+            <span class="social-handle">@5centsla</span>
+          </a>
+          <a href="https://www.linkedin.com/in/jonathan-rodriguez-059b7b316" target="_blank" class="social-link">
+            <span class="social-platform">LinkedIn</span>
+            <span class="social-handle">Jonathan Rodriguez</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <span>© 2025 Jonathan Rodriguez</span>
+    <span>Multidisciplinary Designer — Los Angeles</span>
+  </footer>
+</div><!-- /home -->
+
+
+<!-- ═══════════════════════ 5CENTSLA ═══════════════════════ -->
+<div id="page-5centsla" class="page project-page">
+
+  <div class="proj-hero">
+    <!-- ┌─────────────────────────────────────────────────────┐
+         │  5CENTSLA HERO GIF                                 │
+         │  Add: style="background-image:url('your.gif');"   │
+         │  Lower gif-overlay alpha to show more of the GIF  │
+         └─────────────────────────────────────────────────────┘ -->
+    <div class="gif-bg" style=""></div>
+    <div class="gif-overlay"></div>
+    <div class="proj-ghost">01</div>
+
+    <span class="proj-back" onclick="show('home')">← Back to Work</span>
+    <div class="proj-eyebrow">Project 01 / 04 — Community Brand</div>
+    <h1 class="proj-title">5cents<em>la</em></h1>
+    <div class="proj-tags">
+      <span class="proj-tag">Brand Identity</span>
+      <span class="proj-tag">Logo Design</span>
+      <span class="proj-tag">Community</span>
+      <span class="proj-tag">Los Angeles</span>
+      <span class="proj-tag">2024</span>
+    </div>
+  </div>
+
+  <!-- IMAGE GRID — layout A: wide hero + tall side
+       Replace .img-ph with: <img src="your.jpg" style="width:100%;height:100%;object-fit:cover;">
+       OR use GIF slot: add style="background-image:url('your.gif');background-size:cover;" on .proj-img-slot -->
+  <div class="proj-images layout-a">
+    <div class="proj-img-slot slot-wide">
+      <!-- WIDE SLOT — recommended size: 1600 × 900 px (16:9) -->
+      <div class="img-ph"><div class="img-ph-icon">+</div><span>Main campaign image — 1600 × 900 px</span></div>
+    </div>
+    <div class="proj-img-slot slot-tall">
+      <!-- TALL SLOT — recommended size: 900 × 1200 px (3:4) -->
+      <div class="img-ph"><div class="img-ph-icon">+</div><span>Logo / detail — 900 × 1200 px</span></div>
+    </div>
+  </div>
+
+  <div class="proj-detail">
+    <div class="proj-desc">
+      <div class="proj-desc-label">About the Project</div>
+      <p class="proj-desc-text">5CentsLA is a community-rooted brand identity project built around the spirit of Los Angeles street culture. The visual system was designed to feel immediate, neighborhood-native, and built to live on walls, merch, and everywhere in between.<br><br>Replace this with your own project description.</p>
+    </div>
+    <div class="proj-specs">
+      <div class="spec-row"><span class="spec-key">Client</span><span class="spec-val">5CentsLA</span></div>
+      <div class="spec-row"><span class="spec-key">Scope</span><span class="spec-val">Brand Identity System</span></div>
+      <div class="spec-row"><span class="spec-key">Year</span><span class="spec-val">2024</span></div>
+      <div class="spec-row"><span class="spec-key">Deliverables</span><span class="spec-val">Logo, Type, Color, Applications</span></div>
+      <div class="spec-row"><span class="spec-key">Role</span><span class="spec-val">Designer — Solo</span></div>
+    </div>
+  </div>
+
+  <div class="proj-extra">
+    <!-- EXTRA SLOTS — recommended size: 800 × 1000 px (4:5) each -->
+    <div class="proj-img-slot"><div class="img-ph"><div class="img-ph-icon">+</div><span>Detail — 800 × 1000 px</span></div></div>
+    <div class="proj-img-slot"><div class="img-ph"><div class="img-ph-icon">+</div><span>Application — 800 × 1000 px</span></div></div>
+    <div class="proj-img-slot"><div class="img-ph"><div class="img-ph-icon">+</div><span>Mockup — 800 × 1000 px</span></div></div>
+  </div>
+
+  <div class="next-proj" onclick="go('maxallure')">
+    <div><div class="next-label">Next Project</div><div class="next-title">Maxallure Skateboards</div></div>
+    <span class="next-arrow">→</span>
+  </div>
+  <footer class="site-footer"><span>Jonathan Rodriguez</span><span class="back-link" onclick="show('home')">← All Projects</span></footer>
+</div>
+
+
+<!-- ═══════════════════════ MAXALLURE ═══════════════════════ -->
+<div id="page-maxallure" class="page project-page">
+
+  <div class="proj-hero">
+    <!-- MAXALLURE GIF: style="background-image:url('maxallure.gif');" -->
+    <div class="gif-bg" style=""></div>
+    <div class="gif-overlay"></div>
+    <div class="proj-ghost">02</div>
+
+    <span class="proj-back" onclick="show('home')">← Back to Work</span>
+    <div class="proj-eyebrow">Project 02 / 04 — Skate Brand</div>
+    <h1 class="proj-title"><em>Maxallure</em><br>Skateboards</h1>
+    <div class="proj-tags">
+      <span class="proj-tag">Apparel Line</span>
+      <span class="proj-tag">Skate Brand</span>
+      <span class="proj-tag">Graphic Design</span>
+      <span class="proj-tag">Product</span>
+      <span class="proj-tag">2024</span>
+    </div>
+  </div>
+
+  <div class="proj-images layout-b">
+    <!-- PORTRAIT SLOTS — recommended size: 800 × 1200 px (2:3) each -->
+    <div class="proj-img-slot slot-port"><div class="img-ph"><div class="img-ph-icon">+</div><span>Deck graphic — 800 × 1200 px</span></div></div>
+    <div class="proj-img-slot slot-port"><div class="img-ph"><div class="img-ph-icon">+</div><span>Apparel shot — 800 × 1200 px</span></div></div>
+    <div class="proj-img-slot slot-port"><div class="img-ph"><div class="img-ph-icon">+</div><span>Brand system — 800 × 1200 px</span></div></div>
+  </div>
+
+  <div class="proj-detail">
+    <div class="proj-desc">
+      <div class="proj-desc-label">About the Project</div>
+      <p class="proj-desc-text">Maxallure Skateboards apparel line — full graphic and product design for a skate brand grounded in LA's street scene. Deck graphics, tee programs, lookbook direction — all dialed to feel authentic to the culture it comes from.<br><br>Describe your process here.</p>
+    </div>
+    <div class="proj-specs">
+      <div class="spec-row"><span class="spec-key">Client</span><span class="spec-val">Maxallure Skateboards</span></div>
+      <div class="spec-row"><span class="spec-key">Scope</span><span class="spec-val">Apparel Line Design</span></div>
+      <div class="spec-row"><span class="spec-key">Year</span><span class="spec-val">2024</span></div>
+      <div class="spec-row"><span class="spec-key">Deliverables</span><span class="spec-val">Graphics, Apparel, Decks</span></div>
+      <div class="spec-row"><span class="spec-key">Role</span><span class="spec-val">Designer</span></div>
+    </div>
+  </div>
+
+  <div class="proj-extra">
+    <!-- EXTRA SLOTS — recommended size: 800 × 1000 px (4:5) each -->
+    <div class="proj-img-slot"><div class="img-ph"><div class="img-ph-icon">+</div><span>Deck close-up — 800 × 1000 px</span></div></div>
+    <div class="proj-img-slot"><div class="img-ph"><div class="img-ph-icon">+</div><span>Lookbook — 800 × 1000 px</span></div></div>
+    <div class="proj-img-slot"><div class="img-ph"><div class="img-ph-icon">+</div><span>Colourway — 800 × 1000 px</span></div></div>
+  </div>
+
+  <div class="next-proj" onclick="go('needles')">
+    <div><div class="next-label">Next Project</div><div class="next-title">Needles &amp; Pins</div></div>
+    <span class="next-arrow">→</span>
+  </div>
+  <footer class="site-footer"><span>Jonathan Rodriguez</span><span class="back-link" onclick="show('home')">← All Projects</span></footer>
+</div>
+
+
+<!-- ═══════════════════════ NEEDLES & PINS ═══════════════════════ -->
+<div id="page-needles" class="page project-page">
+
+  <div class="proj-hero">
+    <!-- NEEDLES GIF: style="background-image:url('needles.gif');" -->
+    <div class="gif-bg" style=""></div>
+    <div class="gif-overlay"></div>
+    <div class="proj-ghost">03</div>
+
+    <span class="proj-back" onclick="show('home')">← Back to Work</span>
+    <div class="proj-eyebrow">Project 03 / 04 — Fashion &amp; Print</div>
+    <h1 class="proj-title">Needles<br>&amp; <em>Pins</em></h1>
+    <div class="proj-tags">
+      <span class="proj-tag">Fashion</span>
+      <span class="proj-tag">Print Design</span>
+      <span class="proj-tag">Typography</span>
+      <span class="proj-tag">Lookbook</span>
+      <span class="proj-tag">2025</span>
+    </div>
+  </div>
+
+  <div class="proj-images layout-c">
+    <!-- TALL SLOT — 900 × 1200 px (3:4) | WIDE SLOT — 1600 × 900 px (16:9) -->
+    <div class="proj-img-slot slot-tall"><div class="img-ph"><div class="img-ph-icon">+</div><span>Portrait — 900 × 1200 px</span></div></div>
+    <div class="proj-img-slot slot-wide"><div class="img-ph"><div class="img-ph-icon">+</div><span>Full spread — 1600 × 900 px</span></div></div>
+  </div>
+
+  <div class="proj-detail">
+    <div class="proj-desc">
+      <div class="proj-desc-label">About the Project</div>
+      <p class="proj-desc-text">Needles &amp; Pins — a fashion-forward print and identity project exploring tailoring, construction, and the language of garment-making translated into graphic design. Type, texture, edge.<br><br>Tell your process here. How did you approach the type system?</p>
+    </div>
+    <div class="proj-specs">
+      <div class="spec-row"><span class="spec-key">Project</span><span class="spec-val">Needles &amp; Pins</span></div>
+      <div class="spec-row"><span class="spec-key">Scope</span><span class="spec-val">Print &amp; Identity</span></div>
+      <div class="spec-row"><span class="spec-key">Year</span><span class="spec-val">2025</span></div>
+      <div class="spec-row"><span class="spec-key">Deliverables</span><span class="spec-val">Lookbook, Typography, Print</span></div>
+      <div class="spec-row"><span class="spec-key">Role</span><span class="spec-val">Designer — Art Director</span></div>
+    </div>
+  </div>
+
+  <div class="proj-extra">
+    <!-- EXTRA SLOTS — recommended size: 800 × 1000 px (4:5) each -->
+    <div class="proj-img-slot"><div class="img-ph"><div class="img-ph-icon">+</div><span>Spread 1 — 800 × 1000 px</span></div></div>
+    <div class="proj-img-slot"><div class="img-ph"><div class="img-ph-icon">+</div><span>Spread 2 — 800 × 1000 px</span></div></div>
+    <div class="proj-img-slot"><div class="img-ph"><div class="img-ph-icon">+</div><span>Detail — 800 × 1000 px</span></div></div>
+  </div>
+
+  <div class="next-proj" onclick="go('devilla')">
+    <div><div class="next-label">Next Project</div><div class="next-title">Devilla Diaries Editorial</div></div>
+    <span class="next-arrow">→</span>
+  </div>
+  <footer class="site-footer"><span>Jonathan Rodriguez</span><span class="back-link" onclick="show('home')">← All Projects</span></footer>
+</div>
+
+
+<!-- ═══════════════════════ DEVILLA DIARIES ═══════════════════════ -->
+<div id="page-devilla" class="page project-page">
+
+  <div class="proj-hero">
+    <!-- DEVILLA GIF: style="background-image:url('devilla.gif');" -->
+    <div class="gif-bg" style=""></div>
+    <div class="gif-overlay"></div>
+    <div class="proj-ghost">04</div>
+
+    <span class="proj-back" onclick="show('home')">← Back to Work</span>
+    <div class="proj-eyebrow">Project 04 / 04 — Editorial Run</div>
+    <h1 class="proj-title"><em>Devilla</em><br>Diaries</h1>
+    <div class="proj-tags">
+      <span class="proj-tag">Editorial</span>
+      <span class="proj-tag">Art Direction</span>
+      <span class="proj-tag">Photography</span>
+      <span class="proj-tag">Publication</span>
+      <span class="proj-tag">2025</span>
+    </div>
+  </div>
+
+  <div class="proj-images layout-d">
+    <!-- TALL SLOTS — recommended size: 900 × 1200 px (3:4) each -->
+    <div class="proj-img-slot slot-tall"><div class="img-ph"><div class="img-ph-icon">+</div><span>Cover — 900 × 1200 px</span></div></div>
+    <div class="proj-img-slot slot-tall"><div class="img-ph"><div class="img-ph-icon">+</div><span>Spread — 900 × 1200 px</span></div></div>
+  </div>
+
+  <div class="proj-detail">
+    <div class="proj-desc">
+      <div class="proj-desc-label">About the Project</div>
+      <p class="proj-desc-text">Devilla Diaries is an editorial run — a designed publication capturing a specific moment in time, culture, and creative voice. Art directed from concept through print, built to feel like an artifact.<br><br>Tell the story here. What was the editorial conceit? Who did you shoot?</p>
+    </div>
+    <div class="proj-specs">
+      <div class="spec-row"><span class="spec-key">Publication</span><span class="spec-val">Devilla Diaries</span></div>
+      <div class="spec-row"><span class="spec-key">Scope</span><span class="spec-val">Editorial — Full Run</span></div>
+      <div class="spec-row"><span class="spec-key">Year</span><span class="spec-val">2025</span></div>
+      <div class="spec-row"><span class="spec-key">Deliverables</span><span class="spec-val">Art Direction, Layout, Print</span></div>
+      <div class="spec-row"><span class="spec-key">Role</span><span class="spec-val">Art Director — Designer</span></div>
+    </div>
+  </div>
+
+  <div class="proj-extra">
+    <!-- EXTRA SLOTS — recommended size: 800 × 1000 px (4:5) each -->
+    <div class="proj-img-slot"><div class="img-ph"><div class="img-ph-icon">+</div><span>Interior spread — 800 × 1000 px</span></div></div>
+    <div class="proj-img-slot"><div class="img-ph"><div class="img-ph-icon">+</div><span>Photo story — 800 × 1000 px</span></div></div>
+    <div class="proj-img-slot"><div class="img-ph"><div class="img-ph-icon">+</div><span>Back matter — 800 × 1000 px</span></div></div>
+  </div>
+
+  <div class="next-proj" onclick="go('5centsla')">
+    <div><div class="next-label">Back to Start</div><div class="next-title">5centsla</div></div>
+    <span class="next-arrow">→</span>
+  </div>
+  <footer class="site-footer"><span>Jonathan Rodriguez</span><span class="back-link" onclick="show('home')">← All Projects</span></footer>
+</div>
+
+
+<script>
+  /* CURSOR */
+  const cur = document.getElementById('cursor');
+  const ring = document.getElementById('cursor-ring');
+  let mx=0,my=0,rx=0,ry=0;
+  document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; });
+  (function tick(){
+    cur.style.left=mx+'px'; cur.style.top=my+'px';
+    rx+=(mx-rx)*0.11; ry+=(my-ry)*0.11;
+    ring.style.left=rx+'px'; ring.style.top=ry+'px';
+    requestAnimationFrame(tick);
+  })();
+
+  /* ROUTING */
+  const PAGES = { '5centsla':'page-5centsla', maxallure:'page-maxallure', needles:'page-needles', devilla:'page-devilla' };
+
+  function show(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    const el = document.getElementById(id==='home'?'page-home':id);
+    if(el){ el.classList.add('active'); window.scrollTo({top:0,behavior:'instant'}); }
+  }
+  function go(key){ if(PAGES[key]) show(PAGES[key]); }
+</script>
+</body>
+</html>
